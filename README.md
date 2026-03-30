@@ -139,14 +139,6 @@ npm run build:prod
 
 Os ficheiros compilados estarão em `dist/angular-api-java/`
 
-### Deploy (Exemplo: Vercel, Netlify)
-```bash
-# Vercel
-vercel deploy
-
-# Netlify
-netlify deploy --prod --dir=dist/angular-api-java
-```
 
 ## Troubleshooting
 
@@ -199,7 +191,9 @@ docker run -p 4200:4200 findash:latest
 ## Autor
 
 Fabio H S Eduardo RM-560416
+
 Gabriel Wu Castro RM-560210
+
 Renato Kenji Sugaki RM-559810
 
 Desenvolvido para projeto diamente.
