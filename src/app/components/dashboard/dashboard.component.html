@@ -1,0 +1,271 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+  <!-- Header -->
+  <header class="bg-slate-800 border-b border-slate-700 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <div>
+        <h1 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-emerald-400">
+          Flow Financeiro
+        </h1>
+      </div>
+      <div class="flex items-center gap-6">
+        <div class="text-right">
+          <p class="text-slate-400 text-sm">Bem-vindo, {{ userEmail }}</p>
+       </div>
+        <button
+          (click)="logout()"
+          class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-semibold transition"
+        >
+          Sair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-6 py-8">
+    <!-- Mensagens -->
+    @if (successMessage) {
+      <div class="mb-6 p-4 bg-emerald-500 bg-opacity-10 border border-emerald-500 rounded text-emerald-400 text-sm">
+        {{ successMessage }}
+      </div>
+    }
+    @if (errorMessage) {
+      <div class="mb-6 p-4 bg-red-500 bg-opacity-10 border border-red-500 rounded text-red-400 text-sm">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <!-- Resumo de Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <!-- Total de Gastos Este Mês -->
+      <div class="bg-slate-800 border border-slate-700 rounded-lg p-6 hover:border-indigo-500 transition">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-slate-400 text-sm font-semibold">Total Este Mês</h3>
+          <svg class="w-5 h-5 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M8.16 2.75a.75.75 0 0 0-1.32 0l-3.5 9.5a.75.75 0 0 0 .58 1q.383 0 .58-.25l.97-2.5h4.36l.97 2.5q.197.25.58.25a.75.75 0 0 0 .58-1l-3.5-9.5ZM7 9.5h2L8 5.56 7 9.5Z" />
+          </svg>
+        </div>
+        <p class="text-3xl font-bold text-slate-100">{{ formatMoeda(totalMesAtual, baseCurrency) }}</p>
+        <p class="text-slate-500 text-xs mt-2">Despesa mensal total</p>
+      </div>
+
+      <!-- Total de Gastos Registados -->
+      <div class="bg-slate-800 border border-slate-700 rounded-lg p-6 hover:border-emerald-500 transition">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-slate-400 text-sm font-semibold">Total Gastos</h3>
+          <svg class="w-5 h-5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10 3.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM2 10a8 8 0 1 1 16 0 8 8 0 0 1-16 0Z" />
+          </svg>
+        </div>
+        <p class="text-3xl font-bold text-slate-100">{{ gastos().length }}</p>
+        <p class="text-slate-500 text-xs mt-2">Transações registadas</p>
+      </div>
+
+      <!-- Categorias Principais -->
+      <div class="bg-slate-800 border border-slate-700 rounded-lg p-6 hover:border-purple-500 transition">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-slate-400 text-sm font-semibold">Categorias</h3>
+          <svg class="w-5 h-5 text-purple-400" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M3 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4Zm0 6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6Zm10 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-6Z" />
+          </svg>
+        </div>
+        <p class="text-3xl font-bold text-slate-100">{{ categoriaResumo.length }}</p>
+        <p class="text-slate-500 text-xs mt-2">Categorias diferentes</p>
+      </div>
+    </div>
+
+    <!-- Adicionar Novo Gasto -->
+    <div class="mb-8">
+      <button
+        (click)="toggleAddGastoForm()"
+        class="px-6 py-3 bg-gradient-to-r from-indigo-500 to-emerald-500 hover:from-indigo-600 hover:to-emerald-600 text-white font-semibold rounded-lg transition flex items-center gap-2"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Adicionar Gasto
+      </button>
+
+      <!-- Formulário de Adição de Gasto -->
+      @if (showAddGastoForm) {
+        <div class="mt-6 bg-slate-800 border border-indigo-500 rounded-lg p-6">
+          <h3 class="text-xl font-bold text-slate-100 mb-4">Novo Gasto</h3>
+          <form [formGroup]="gastoForm" (ngSubmit)="onAddGasto()" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Descrição -->
+              <div>
+                <label for="descricao" class="block text-sm font-medium text-slate-300 mb-2">Descrição</label>
+                <input
+                  id="descricao"
+                  type="text"
+                  formControlName="descricao"
+                  class="w-full px-4 py-2 bg-slate-700 border border-slate-600 text-slate-100 rounded focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+                  placeholder="Ex: Compras no supermercado"
+                />
+              </div>
+
+              <!-- Valor -->
+              <div>
+                <label for="valor" class="block text-sm font-medium text-slate-300 mb-2">Valor</label>
+                <input
+                  id="valor"
+                  type="number"
+                  step="0.01"
+                  formControlName="valor"
+                  class="w-full px-4 py-2 bg-slate-700 border border-slate-600 text-slate-100 rounded focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+                  placeholder="0.00"
+                />
+              </div>
+
+              <!-- Moeda -->
+              <div>
+                <label for="moeda" class="block text-sm font-medium text-slate-300 mb-2">Moeda</label>
+                <select
+                  id="moeda"
+                  formControlName="moeda"
+                  title="Selecione a moeda"
+                  class="w-full px-4 py-2 bg-slate-700 border border-slate-600 text-slate-100 rounded focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+                >
+                  @for (moeda of moedas; track moeda) {
+                    <option [value]="moeda">{{ moeda }}</option>
+                  }
+                </select>
+              </div>
+
+              <!-- Pré-visualização de Conversão -->
+              <div class="md:col-span-2">
+                @if (carregandoConversao) {
+                  <p class="text-xs text-slate-400">Obtendo cotação...</p>
+                } @else if (conversaoPreview) {
+                  <p class="text-xs text-emerald-400">Conversão estimada: {{ conversaoPreview }}</p>
+                } @else if (conversaoErro) {
+                  <p class="text-xs text-amber-400">{{ conversaoErro }}</p>
+                }
+              </div>
+
+              <!-- Categoria -->
+              <div>
+                <label for="categoria" class="block text-sm font-medium text-slate-300 mb-2">Categoria</label>
+                <select
+                  id="categoria"
+                  formControlName="categoria"
+                  title="Selecione a categoria"
+                  class="w-full px-4 py-2 bg-slate-700 border border-slate-600 text-slate-100 rounded focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+                >
+                  @for (categoria of categorias; track categoria) {
+                    <option [value]="categoria">{{ categoria }}</option>
+                  }
+                </select>
+              </div>
+
+              <!-- Data -->
+              <div>
+                <label for="data" class="block text-sm font-medium text-slate-300 mb-2">Data</label>
+                <input
+                  id="data"
+                  type="date"
+                  formControlName="data"
+                  title="Selecione a data do gasto"
+                  placeholder="Selecione uma data"
+                  class="w-full px-4 py-2 bg-slate-700 border border-slate-600 text-slate-100 rounded focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+                />
+              </div>
+            </div>
+
+            <!-- Botões -->
+            <div class="flex gap-4 mt-6">
+              <button
+                type="submit"
+                [disabled]="loading || gastoForm.invalid"
+                class="px-6 py-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-600 text-white font-semibold rounded transition"
+              >
+                @if (loading) {
+                  Guardando...
+                } @else {
+                  Guardar Gasto
+                }
+              </button>
+              <button
+                type="button"
+                (click)="toggleAddGastoForm()"
+                class="px-6 py-2 bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold rounded transition"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+    </div>
+
+    <!-- Grid de Conteúdo -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Gastos Recentes -->
+      <div class="lg:col-span-2">
+        <div class="bg-slate-800 border border-slate-700 rounded-lg p-6">
+          <h2 class="text-xl font-bold text-slate-100 mb-6">Gastos Recentes</h2>
+          <app-gasto-filter [(query)]="filtroGastos"></app-gasto-filter>
+          <app-gasto-table
+            [gastos]="getGastosFiltrados()"
+            [baseCurrency]="baseCurrency"
+            (deleteClicked)="deleteGasto($event)"
+          ></app-gasto-table>
+        </div>
+      </div>
+
+      <!-- Gastos por Categoria -->
+      <div class="lg:col-span-1">
+        <div class="bg-slate-800 border border-slate-700 rounded-lg p-6">
+          <h2 class="text-xl font-bold text-slate-100 mb-6">Gastos por Categoria</h2>
+          @if (categoriaResumo.length > 0) {
+            <div class="space-y-4">
+              @for (categor of categoriaResumo; track categor.categoria) {
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <span class="text-slate-300 text-sm font-semibold">{{ categor.categoria }}</span>
+                    <span class="text-emerald-400 text-sm font-bold">{{ formatMoeda(categor.total, baseCurrency) }}</span>
+                  </div>
+                  <div class="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
+                    <div
+                      class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-2 rounded-full"
+                      [style.width.%]="getCategoriaPercentual(categor.total)"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="text-center py-8">
+              <p class="text-slate-400">Sem dados de categorias.</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Histórico Mensal -->
+    @if (gastosMensais.length > 0) {
+      <div class="mt-8 bg-slate-800 border border-slate-700 rounded-lg p-6">
+        <h2 class="text-xl font-bold text-slate-100 mb-6">Histórico Mensal</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b border-slate-700">
+                <th class="text-left text-slate-400 text-sm font-semibold p-3">Mês/Ano</th>
+                <th class="text-left text-slate-400 text-sm font-semibold p-3">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (mensal of gastosMensais; track mensal.mesAno) {
+                <tr class="border-b border-slate-700 hover:bg-slate-700 transition">
+                  <td class="p-3 text-slate-300 text-sm">{{ mensal.mesAno }}</td>
+                  <td class="p-3 text-slate-300 text-sm font-semibold">{{ formatMoeda(mensal.total, baseCurrency) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </main>
+</div>
